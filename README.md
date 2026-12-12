@@ -64,6 +64,9 @@ simulators with the app pre-installed:
 
 ```bash
 tar -czf sample-native-bazel-app.app.tar.gz -C bazel-bin/App App.app
-lim push sample-native-bazel-app.app.tar.gz
-lim run ios --install-asset=sample-native-bazel-app.app.tar.gz
+lim asset push sample-native-bazel-app.app.tar.gz
+lim ios create --install-asset sample-native-bazel-app.app.tar.gz
 ```
+
+See [Build with Bazel](https://docs.limrun.com/ios/build-with-bazel) in the Limrun docs for
+the full `lim xcode rbe` workflow.
