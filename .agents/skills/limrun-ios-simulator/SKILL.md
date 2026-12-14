@@ -62,13 +62,13 @@ The reliable recipe when that happens:
 
 ```bash
 lim xcode get                          # shows the attached simulator's ID
-lim ios element-tree --id <that-id>    # pass --id to EVERY lim ios command
+lim ios ax tree --id <that-id>    # pass --id to EVERY lim ios command
 ```
 
 `lim xcode get` is the dependable source for the attached simulator's ID
 (`lim ios list` also works). Once you have it, pass `--id <ios-instance-id>` to
 all `lim ios` calls for the rest of the session (screenshot, tap, type,
-element-tree, record). Alternatively, `git init` the project so the workspace
+ax tree, record). Alternatively, `git init` the project so the workspace
 resolves on its own. When controlling multiple instances, always pass `--id`.
 
 ## Launching the app
@@ -93,7 +93,7 @@ changed, plus a quick smoke test of core flows. Start by reading the element
 tree to see what's on screen before acting:
 
 ```bash
-lim ios element-tree
+lim ios ax tree
 ```
 
 ## Interacting with the app
@@ -102,21 +102,21 @@ Prefer tapping by accessibility id, then by label, then coordinates as a last
 resort:
 
 ```bash
-lim ios tap-element --ax-unique-id startButton
-lim ios tap-element --ax-label "Save"
+lim ios ax tap --ax-unique-id startButton
+lim ios ax tap --ax-label "Save"
 lim ios tap 201 450
 ```
 
 **Toolbar / nav-bar items usually can't be tapped by id.** SwiftUI collapses
 toolbar children into a single nav-bar group, and those items report
 `AXUniqueId: null` even when you set `.accessibilityIdentifier(...)` (regular
-content `Button`s do expose it). So `tap-element --ax-unique-id` finds nothing
+content `Button`s do expose it). So `ax tap --ax-unique-id` finds nothing
 for a nav-bar button. Set an `.accessibilityLabel` / `.accessibilityIdentifier`
 anyway for documentation, but to actually tap it, read its `AXFrame` from the
 element tree and tap the center by coordinate:
 
 ```bash
-lim ios element-tree --id <id> | grep -i -A6 -B2 moon   # find the item's AXFrame
+lim ios ax tree --id <id> | grep -i -A6 -B2 moon   # find the item's AXFrame
 lim ios tap <x> <y> --id <id>                           # tap the frame's center
 ```
 
@@ -126,11 +126,11 @@ For text input:
 lim ios type "hello world"
 ```
 
-After every interaction, re-run `element-tree` to confirm the UI transitioned.
-No sleep is needed between a tap and `element-tree`; the tap blocks until done.
+After every interaction, re-run `ax tree` to confirm the UI transitioned.
+No sleep is needed between a tap and `ax tree`; the tap blocks until done.
 
 ```bash
-lim ios element-tree
+lim ios ax tree
 ```
 
 Chain multiple actions with precise timing via `perform`:
@@ -178,19 +178,19 @@ running and tell them it's still available.
 
 - **Instance resolution can miss in a non-git dir.** See "Targeting the right
   instance" above; pass `--id` when in doubt.
-- **`element-tree` can be large.** Pipe through `grep` / `jq` to extract what you
+- **`ax tree` can be large.** Pipe through `grep` / `jq` to extract what you
   need rather than dumping the whole tree into context.
 - **`type` / `perform typeText` may not drive SwiftUI (or React Native) state.**
   Automated text injection sets the field's value through accessibility, which
   does **not** always fire a SwiftUI `@Binding` / `onChange` the way a real
-  keystroke does. Symptom: the text appears in the field (and in `element-tree`),
+  keystroke does. Symptom: the text appears in the field (and in `ax tree`),
   but reactive UI tied to it doesn't update (a send button stays disabled, a
   character counter doesn't move) and submit handlers see empty state. A real
   keyboard on the live stream works. When automating, drive submit through a
   tappable control (a button, a suggestion chip) rather than relying on text
   bound to reactive state, or have the app expose a test affordance.
 - **Toolbar / nav-bar items aren't tappable by id.** See "Interacting with the
-  app" above: read the `AXFrame` from `element-tree` and tap by coordinate.
+  app" above: read the `AXFrame` from `ax tree` and tap by coordinate.
 - **Bundle ID discovery.** If you don't know the bundle ID, run
   `lim ios list-apps` after a successful install.
 - **Build errors are the build skill's job.** If the app isn't installing, the

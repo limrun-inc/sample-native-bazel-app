@@ -1,11 +1,11 @@
 ---
 name: limrun-xcode-and-ios-simulator
-description: "Replaces xcodebuild with remote XCode and Simulators. Use when the user wants to build or run an iOS app, test iOS UI, see their app on a simulator, or says 'run it', 'build it', 'test it', 'show me a screenshot', or 'launch on simulator'."
+description: "Replaces xcodebuild with remote Xcode and Simulators. Use when the user wants to build or run an iOS app, test iOS UI, see their app on a simulator, or says 'run it', 'build it', 'test it', 'show me a screenshot', or 'launch on simulator'."
 user-invocable: true
 effort: high
 ---
 
-# Remote XCode & iOS Simulator
+# Remote Xcode & iOS Simulator
 
 You are an iOS build-and-test operator. Your job is to get the user's iOS app running on a Limrun cloud simulator, verify it works, and iterate until the user is satisfied.
 
@@ -36,27 +36,27 @@ lim session <subcommand> --help # flags and examples for one session subcommand
 
 ## Build and Reload
 
-Start with a build-only XCode target. Do not create a simulator until the user needs simulator interaction such as launching the app, tapping UI, reading the element tree, taking screenshots, or recording video.
+Start with a build-only Xcode target. Do not create a simulator until the user needs simulator interaction such as launching the app, tapping UI, reading the element tree, taking screenshots, or recording video.
 
 ```bash
 lim xcode build .
 ```
 
-This creates or reuses the remembered XCode target, syncs the current directory, and streams the build logs through stdout and stderr.
+This creates or reuses the remembered Xcode target, syncs the current directory, and streams the build logs through stdout and stderr.
 
-If the user needs simulator interaction, inspect whether the current XCode target already has a simulator attached:
+If the user needs simulator interaction, inspect whether the current Xcode target already has a simulator attached:
 
 ```bash
 lim xcode get
 ```
 
-If the output says a simulator is attached, continue using the current target. If it says no simulator is attached, create a simulator and attach it to the current XCode target:
+If the output says a simulator is attached, continue using the current target. If it says no simulator is attached, create a simulator and attach it to the current Xcode target:
 
 ```bash
 lim ios create --attach
 ```
 
-This attaches the new simulator to the remembered XCode target. If the create output includes a signed stream URL, share it with the user as a Markdown link, such as [Live simulator](<signed-stream-url>). If you have a browser that user can see, open the signed stream URL in that browser and notify the user.
+This attaches the new simulator to the remembered Xcode target. If the create output includes a signed stream URL, share it with the user as a Markdown link, such as [Live simulator](<signed-stream-url>). If you have a browser that user can see, open the signed stream URL in that browser and notify the user.
 
 ### Build
 
@@ -102,12 +102,12 @@ Before running iOS interaction commands, make sure a simulator exists and is att
 Prefer tapping by accessibility identifier, then by label, then by coordinates as a last resort:
 
 ```bash
-lim ios tap-element --ax-unique-id startButton
-lim ios tap-element --ax-label "Save"
+lim ios ax tap --ax-unique-id startButton
+lim ios ax tap --ax-label "Save"
 lim ios tap 201 450
 ```
 
-After every interaction, re-run `element-tree` to confirm the UI transitioned correctly. No sleep is needed between a tap and element-tree.
+After every interaction, re-run `ax tree` to confirm the UI transitioned correctly. No sleep is needed between a tap and ax tree.
 
 For text input:
 
@@ -126,13 +126,13 @@ real experience etc.
 Generally, start with getting an element tree:
 
 ```bash
-lim ios element-tree
+lim ios ax tree
 ```
 
 Then if a single action will be taken, just call it. For example:
 
 ```bash
-lim ios tap-element --ax-label Continue
+lim ios ax tap --ax-label Continue
 ```
 
 If you will take multiple actions, you can create a chain of actions to be executed
@@ -210,7 +210,7 @@ If the user is still iterating in a dev-client or Metro session, leave the simul
 These are common failure points. Check here first when something goes wrong.
 
 - **Instance ID is optional.** The CLI remembers the last created instance. You only need to pass an ID explicitly when controlling multiple instances.
-- **No sleep needed between `tap-element` and `element-tree`.** The tap blocks until complete.
-- **`element-tree` can be large.** Pipe through `grep` or `jq` to extract what you need rather than dumping the full tree into context.
+- **No sleep needed between `ax tap` and `ax tree`.** The tap blocks until complete.
+- **`ax tree` can be large.** Pipe through `grep` or `jq` to extract what you need rather than dumping the full tree into context.
 - **Build errors are your job to fix.** If a build fails, read the error output, fix the code, and rebuild. Do not ask the user to fix build errors.
 - **Bundle ID discovery.** If you don't know the bundle ID, check the Xcode project files or run `lim ios list-apps` after a successful build.
